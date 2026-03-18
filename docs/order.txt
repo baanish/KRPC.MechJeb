@@ -94,6 +94,7 @@ MechJeb.AscentGT.TurnStartAltitude
 MechJeb.AscentGT.TurnStartPitch
 MechJeb.AscentGT.TurnStartVelocity
 
+
 MechJeb.AscentLaunchMode.Normal
 MechJeb.AscentLaunchMode.Rendezvous
 MechJeb.AscentLaunchMode.TargetPlane

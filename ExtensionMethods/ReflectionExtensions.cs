@@ -24,12 +24,22 @@ namespace KRPC.MechJeb.ExtensionMethods {
 			return type.GetField(name).CheckIfExists(type, name);
 		}
 
+		public static FieldInfo GetCheckedField(this Type type, string primaryName, string fallbackName) {
+			FieldInfo field = type.GetField(primaryName) ?? type.GetField(fallbackName);
+			return field.CheckIfExists(type, primaryName + "/" + fallbackName);
+		}
+
 		public static FieldInfo GetCheckedField(this Type type, string name, BindingFlags bindingAttr) {
 			return type.GetField(name, bindingAttr).CheckIfExists(type, name);
 		}
 
 		public static PropertyInfo GetCheckedProperty(this Type type, string name) {
 			return type.GetProperty(name).CheckIfExists(type, name);
+		}
+
+		public static PropertyInfo GetCheckedProperty(this Type type, string primaryName, string fallbackName) {
+			PropertyInfo property = type.GetProperty(primaryName) ?? type.GetProperty(fallbackName);
+			return property.CheckIfExists(type, primaryName + "/" + fallbackName);
 		}
 
 		public static MethodInfo GetCheckedMethod(this Type type, string name) {

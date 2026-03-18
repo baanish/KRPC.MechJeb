@@ -5,35 +5,21 @@ using KRPC.MechJeb.ExtensionMethods;
 using KRPC.Service.Attributes;
 
 namespace KRPC.MechJeb {
-	/// <summary>
-	/// The Primer Vector Guidance (RSS/RO) profile.
-	/// </summary>
-	[KRPCClass(Service = "MechJeb")]
-	public class AscentPVG : AscentBase {
-		internal new const string MechJebType = "MuMech.MechJebModuleAscentPVG";
+	internal static class AscentPSG {
+		internal const string MechJebType = "MuMech.MechJebModuleAscentPSGAutopilot";
 
-		// Fields and methods
-		private static FieldInfo pitchStartVelocityField;
-		private static FieldInfo pitchRateField;
-		private static FieldInfo desiredApoapsisField;
-		private static FieldInfo attachAltFlag;
-		private static FieldInfo desiredAttachAltField;
-		private static FieldInfo dynamicPressureTriggerField;
-		private static FieldInfo stagingTriggerField;
-		private static FieldInfo stagingTriggerFlag;
-		private static FieldInfo fixedCoast;
-		private static FieldInfo fixedCoastLengthField;
+		internal static FieldInfo pitchStartVelocityField;
+		internal static FieldInfo pitchRateField;
+		internal static FieldInfo desiredApoapsisField;
+		internal static FieldInfo attachAltFlag;
+		internal static FieldInfo desiredAttachAltField;
+		internal static FieldInfo dynamicPressureTriggerField;
+		internal static FieldInfo stagingTriggerField;
+		internal static FieldInfo stagingTriggerFlag;
+		internal static FieldInfo fixedCoast;
+		internal static FieldInfo fixedCoastLengthField;
 
-		// Instance objects
-		private object pitchStartVelocity;
-		private object pitchRate;
-		private object desiredApoapsis;
-		private object desiredAttachAlt;
-		private object dynamicPressureTrigger;
-		private object stagingTrigger;
-		private object fixedCoastLength;
-
-		internal static new void InitType(Type type) {
+		internal static void InitType(Type type) {
 			pitchStartVelocityField = type.GetCheckedField("PitchStartVelocity");
 			pitchRateField = type.GetCheckedField("PitchRate");
 			desiredApoapsisField = type.GetCheckedField("DesiredApoapsis");
@@ -45,17 +31,31 @@ namespace KRPC.MechJeb {
 			fixedCoast = type.GetCheckedField("FixedCoast");
 			fixedCoastLengthField = type.GetCheckedField("FixedCoastLength");
 		}
+	}
+
+	/// <summary>
+	/// The Primer Vector Guidance (RSS/RO) profile.
+	/// </summary>
+	[KRPCClass(Service = "MechJeb")]
+	public class AscentPVG : AscentBase {
+		private object pitchStartVelocity;
+		private object pitchRate;
+		private object desiredApoapsis;
+		private object desiredAttachAlt;
+		private object dynamicPressureTrigger;
+		private object stagingTrigger;
+		private object fixedCoastLength;
 
 		protected internal override void InitInstance(object instance) {
 			base.InitInstance(instance);
 
-			this.pitchStartVelocity = pitchStartVelocityField.GetInstanceValue(instance);
-			this.pitchRate = pitchRateField.GetInstanceValue(instance);
-			this.desiredApoapsis = desiredApoapsisField.GetInstanceValue(instance);
-			this.desiredAttachAlt = desiredAttachAltField.GetInstanceValue(instance);
-			this.dynamicPressureTrigger = dynamicPressureTriggerField.GetInstanceValue(instance);
-			this.stagingTrigger = stagingTriggerField.GetInstanceValue(instance);
-			this.fixedCoastLength = fixedCoastLengthField.GetInstanceValue(instance);
+			this.pitchStartVelocity = AscentPSG.pitchStartVelocityField.GetInstanceValue(instance);
+			this.pitchRate = AscentPSG.pitchRateField.GetInstanceValue(instance);
+			this.desiredApoapsis = AscentPSG.desiredApoapsisField.GetInstanceValue(instance);
+			this.desiredAttachAlt = AscentPSG.desiredAttachAltField.GetInstanceValue(instance);
+			this.dynamicPressureTrigger = AscentPSG.dynamicPressureTriggerField.GetInstanceValue(instance);
+			this.stagingTrigger = AscentPSG.stagingTriggerField.GetInstanceValue(instance);
+			this.fixedCoastLength = AscentPSG.fixedCoastLengthField.GetInstanceValue(instance);
 		}
 
 		[KRPCProperty]
@@ -81,8 +81,8 @@ namespace KRPC.MechJeb {
 
 		[KRPCProperty]
 		public bool AttachAltFlag {
-			get => (bool)attachAltFlag.GetValue(this.instance);
-			set => attachAltFlag.SetValue(this.instance, value);
+			get => (bool)AscentPSG.attachAltFlag.GetValue(this.instance);
+			set => AscentPSG.attachAltFlag.SetValue(this.instance, value);
 		}
 
 		[KRPCProperty]
@@ -105,14 +105,14 @@ namespace KRPC.MechJeb {
 
 		[KRPCProperty]
 		public bool StagingTriggerFlag {
-			get => (bool)stagingTriggerFlag.GetValue(this.instance);
-			set => stagingTriggerFlag.SetValue(this.instance, value);
+			get => (bool)AscentPSG.stagingTriggerFlag.GetValue(this.instance);
+			set => AscentPSG.stagingTriggerFlag.SetValue(this.instance, value);
 		}
 
 		[KRPCProperty]
 		public bool FixedCoast {
-			get => (bool)fixedCoast.GetValue(this.instance);
-			set => fixedCoast.SetValue(this.instance, value);
+			get => (bool)AscentPSG.fixedCoast.GetValue(this.instance);
+			set => AscentPSG.fixedCoast.SetValue(this.instance, value);
 		}
 
 		[KRPCProperty]

@@ -27,8 +27,8 @@ namespace KRPC.MechJeb {
 		internal static void InitType(Type type) {
 			onFixedUpdate = type.GetCheckedMethod("OnFixedUpdate");
 
-			enabled = type.GetCheckedProperty("enabled");
-			usersField = type.GetCheckedField("users");
+			enabled = type.GetCheckedProperty("Enabled", "enabled");
+			usersField = type.GetCheckedField("Users", "users");
 		}
 
 		protected internal override void InitInstance(object instance) {

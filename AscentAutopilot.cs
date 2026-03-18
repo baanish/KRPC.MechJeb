@@ -6,18 +6,76 @@ using KRPC.MechJeb.Util;
 using KRPC.Service.Attributes;
 
 namespace KRPC.MechJeb {
-	internal static class AscentGuidance {
-		internal new const string MechJebType = "MuMech.MechJebModuleAscentGuidance";
+	internal static class AscentSettings {
+		internal const string MechJebType = "MuMech.MechJebModuleAscentSettings";
 
-		// Fields and methods
+		internal static FieldInfo ascentPathIdx;
+		internal static FieldInfo desiredOrbitAltitudeField;
 		internal static FieldInfo desiredInclination;
+		internal static FieldInfo autoThrottle;
+		internal static FieldInfo correctiveSteering;
+		internal static FieldInfo correctiveSteeringGainField;
+		internal static FieldInfo forceRoll;
+		internal static FieldInfo verticalRollField;
+		internal static FieldInfo turnRollField;
+		internal static FieldInfo autodeploySolarPanels;
+		internal static FieldInfo autoDeployAntennas;
+		internal static FieldInfo skipCircularization;
+		internal static PropertyInfo autostage;
+		internal static FieldInfo limitAoA;
+		internal static FieldInfo maxAoAField;
+		internal static FieldInfo aoALimitFadeoutPressureField;
+		internal static FieldInfo launchPhaseAngleField;
+		internal static FieldInfo launchLANDifferenceField;
+		internal static FieldInfo warpCountDownField;
 		internal static FieldInfo launchingToPlane;
 		internal static FieldInfo launchingToRendezvous;
+		internal static FieldInfo turnStartAltitudeField;
+		internal static FieldInfo turnStartVelocityField;
+		internal static FieldInfo turnEndAltitudeField;
+		internal static FieldInfo turnEndAngleField;
+		internal static FieldInfo turnShapeExponentField;
+		internal static FieldInfo autoPath;
+		internal static FieldInfo autoTurnPerc;
+		internal static FieldInfo autoTurnSpdFactor;
+		internal static PropertyInfo autoTurnStartAltitude;
+		internal static PropertyInfo autoTurnStartVelocity;
+		internal static PropertyInfo autoTurnEndAltitude;
 
 		internal static void InitType(Type type) {
-			desiredInclination = type.GetField("desiredInclination");
-			launchingToPlane = type.GetField("launchingToPlane");
-			launchingToRendezvous = type.GetField("launchingToRendezvous");
+			ascentPathIdx = type.GetCheckedField("AscentTypeInteger");
+			desiredOrbitAltitudeField = type.GetCheckedField("DesiredOrbitAltitude");
+			desiredInclination = type.GetCheckedField("DesiredInclination");
+			autoThrottle = type.GetCheckedField("AutoThrottle");
+			correctiveSteering = type.GetCheckedField("CorrectiveSteering");
+			correctiveSteeringGainField = type.GetCheckedField("CorrectiveSteeringGain");
+			forceRoll = type.GetCheckedField("ForceRoll");
+			verticalRollField = type.GetCheckedField("VerticalRoll");
+			turnRollField = type.GetCheckedField("TurnRoll");
+			autodeploySolarPanels = type.GetCheckedField("AutodeploySolarPanels");
+			autoDeployAntennas = type.GetCheckedField("AutoDeployAntennas");
+			skipCircularization = type.GetCheckedField("SkipCircularization");
+			autostage = type.GetCheckedProperty("Autostage");
+			limitAoA = type.GetCheckedField("LimitAoA");
+			maxAoAField = type.GetCheckedField("MaxAoA");
+			aoALimitFadeoutPressureField = type.GetCheckedField("AoALimitFadeoutPressure");
+			launchPhaseAngleField = type.GetCheckedField("LaunchPhaseAngle");
+			launchLANDifferenceField = type.GetCheckedField("LaunchLANDifference");
+			warpCountDownField = type.GetCheckedField("WarpCountDown");
+			launchingToPlane = type.GetCheckedField("LaunchingToPlane");
+			launchingToRendezvous = type.GetCheckedField("LaunchingToRendezvous");
+
+			turnStartAltitudeField = type.GetCheckedField("TurnStartAltitude");
+			turnStartVelocityField = type.GetCheckedField("TurnStartVelocity");
+			turnEndAltitudeField = type.GetCheckedField("TurnEndAltitude");
+			turnEndAngleField = type.GetCheckedField("TurnEndAngle");
+			turnShapeExponentField = type.GetCheckedField("TurnShapeExponent");
+			autoPath = type.GetCheckedField("AutoPath");
+			autoTurnPerc = type.GetCheckedField("AutoTurnPerc");
+			autoTurnSpdFactor = type.GetCheckedField("AutoTurnSpdFactor", "AutoTurnSpeedFactor");
+			autoTurnStartAltitude = type.GetCheckedProperty("AutoTurnStartAltitude");
+			autoTurnStartVelocity = type.GetCheckedProperty("AutoTurnStartVelocity");
+			autoTurnEndAltitude = type.GetCheckedProperty("AutoTurnEndAltitude");
 		}
 	}
 
@@ -29,34 +87,17 @@ namespace KRPC.MechJeb {
 	/// </remarks>
 	[KRPCClass(Service = "MechJeb")]
 	public class AscentAutopilot : KRPCComputerModule {
-		internal new const string MechJebType = "MuMech.MechJebModuleAscentAutopilot";
+		internal new const string MechJebType = "MuMech.MechJebModuleAscentBaseAutopilot";
 
-		// Fields and methods
+		private const int InternalPSGAscentPathIndex = 1;
+		private const int PublicGTAscentPathIndex = 1;
+		private const int PublicPSGAscentPathIndex = 2;
+
 		private static FieldInfo status;
-		private static PropertyInfo ascentPathIdx;
-		private static FieldInfo desiredOrbitAltitudeField;
-		private static FieldInfo autoThrottle;
-		private static FieldInfo correctiveSteering;
-		private static FieldInfo correctiveSteeringGainField;
-		private static FieldInfo forceRoll;
-		private static FieldInfo verticalRollField;
-		private static FieldInfo turnRollField;
-		private static FieldInfo autodeploySolarPanels;
-		private static FieldInfo autoDeployAntennas;
-		private static FieldInfo skipCircularization;
-		private static PropertyInfo autostage;
-		private static FieldInfo limitAoA;
-		private static FieldInfo maxAoAField;
-		private static FieldInfo aoALimitFadeoutPressureField;
-		private static FieldInfo launchPhaseAngleField;
-		private static FieldInfo launchLANDifferenceField;
-		private static FieldInfo warpCountDownField;
-
 		private static FieldInfo timedLaunch;
 		private static MethodInfo startCountdown;
 
-		// Instance objects
-		private object guiInstance;
+		private object settingsInstance;
 
 		private object desiredOrbitAltitude;
 		private object correctiveSteeringGain;
@@ -69,51 +110,32 @@ namespace KRPC.MechJeb {
 		private object warpCountDown;
 
 		internal static new void InitType(Type type) {
-			status = type.GetCheckedField("status");
-			ascentPathIdx = type.GetCheckedProperty("ascentPathIdxPublic");
-			desiredOrbitAltitudeField = type.GetCheckedField("desiredOrbitAltitude");
-			autoThrottle = type.GetCheckedField("autoThrottle");
-			correctiveSteering = type.GetCheckedField("correctiveSteering");
-			correctiveSteeringGainField = type.GetCheckedField("correctiveSteeringGain");
-			forceRoll = type.GetCheckedField("forceRoll");
-			verticalRollField = type.GetCheckedField("verticalRoll");
-			turnRollField = type.GetCheckedField("turnRoll");
-			autodeploySolarPanels = type.GetCheckedField("autodeploySolarPanels");
-			autoDeployAntennas = type.GetCheckedField("autoDeployAntennas");
-			skipCircularization = type.GetCheckedField("skipCircularization");
-			autostage = type.GetCheckedProperty("autostage");
-			limitAoA = type.GetCheckedField("limitAoA");
-			maxAoAField = type.GetCheckedField("maxAoA");
-			aoALimitFadeoutPressureField = type.GetCheckedField("aoALimitFadeoutPressure");
-			launchPhaseAngleField = type.GetCheckedField("launchPhaseAngle");
-			launchLANDifferenceField = type.GetCheckedField("launchLANDifference");
-			warpCountDownField = type.GetCheckedField("warpCountDown");
-
-			timedLaunch = type.GetCheckedField("timedLaunch");
+			status = type.GetCheckedField("Status", "status");
+			timedLaunch = type.GetCheckedField("TimedLaunch", "timedLaunch");
 			startCountdown = type.GetCheckedMethod("StartCountdown");
 		}
 
 		protected internal override void InitInstance(object instance) {
 			base.InitInstance(instance);
-			this.guiInstance = MechJeb.GetComputerModule("AscentGuidance");
+			this.settingsInstance = MechJeb.GetComputerModule("AscentSettings");
 
-			this.desiredOrbitAltitude = desiredOrbitAltitudeField.GetInstanceValue(instance);
-			this.correctiveSteeringGain = correctiveSteeringGainField.GetInstanceValue(instance);
-			this.verticalRoll = verticalRollField.GetInstanceValue(instance);
-			this.turnRoll = turnRollField.GetInstanceValue(instance);
-			this.maxAoA = maxAoAField.GetInstanceValue(instance);
-			this.aoALimitFadeoutPressure = aoALimitFadeoutPressureField.GetInstanceValue(instance);
-			this.launchPhaseAngle = launchPhaseAngleField.GetInstanceValue(instance);
-			this.launchLANDifference = launchLANDifferenceField.GetInstanceValue(instance);
-			this.warpCountDown = warpCountDownField.GetInstanceValue(instance);
+			this.desiredOrbitAltitude = AscentSettings.desiredOrbitAltitudeField.GetInstanceValue(this.settingsInstance);
+			this.correctiveSteeringGain = AscentSettings.correctiveSteeringGainField.GetInstanceValue(this.settingsInstance);
+			this.verticalRoll = AscentSettings.verticalRollField.GetInstanceValue(this.settingsInstance);
+			this.turnRoll = AscentSettings.turnRollField.GetInstanceValue(this.settingsInstance);
+			this.maxAoA = AscentSettings.maxAoAField.GetInstanceValue(this.settingsInstance);
+			this.aoALimitFadeoutPressure = AscentSettings.aoALimitFadeoutPressureField.GetInstanceValue(this.settingsInstance);
+			this.launchPhaseAngle = AscentSettings.launchPhaseAngleField.GetInstanceValue(this.settingsInstance);
+			this.launchLANDifference = AscentSettings.launchLANDifferenceField.GetInstanceValue(this.settingsInstance);
+			this.warpCountDown = AscentSettings.warpCountDownField.GetInstanceValue(this.settingsInstance);
 
-			this.AscentPathClassic.InitInstance(MechJeb.GetComputerModule("AscentClassic"));
-			this.AscentPathGT.InitInstance(MechJeb.GetComputerModule("AscentGT"));
-			this.AscentPathPVG.InitInstance(MechJeb.GetComputerModule("AscentPVG"));
+			this.AscentPathClassic.InitInstance(this.settingsInstance);
+			this.AscentPathGT.InitInstance(null);
+			this.AscentPathPVG.InitInstance(MechJeb.GetComputerModule("AscentPSGAutopilot"));
 
 			// Retrieve the current path index set in mechjeb and enable the path representing that index.
 			// It fixes the issue with AscentAutopilot reporting empty status due to a disabled path.
-			if(instance != null)
+			if(instance != null && this.settingsInstance != null)
 				this.AscentPathIndex = this.AscentPathIndex;
 		}
 
@@ -134,18 +156,24 @@ namespace KRPC.MechJeb {
 		/// 
 		/// 0 = <see cref="AscentClassic" /> (Classic Ascent Profile)
 		/// 
-		/// 1 = <see cref="AscentGT" /> (Stock-style GravityTurn)
+		/// 1 = <see cref="AscentGT" /> (legacy GT path, unavailable in MechJeb 2.15.x)
 		/// 
-		/// 2 = <see cref="AscentPVG" /> (Primer Vector Guidance (RSS/RO))
+		/// 2 = <see cref="AscentPVG" /> (Powered Explicit Guidance (RSS/RO))
 		/// </summary>
 		[KRPCProperty]
 		public int AscentPathIndex {
-			get => (int)ascentPathIdx.GetValue(this.instance, null);
+			get {
+				int internalIndex = (int)AscentSettings.ascentPathIdx.GetValue(this.settingsInstance);
+				return internalIndex == InternalPSGAscentPathIndex ? PublicPSGAscentPathIndex : internalIndex;
+			}
 			set {
-				if(value < 0 || value > 2)
+				if(value < 0 || value > PublicPSGAscentPathIndex)
 					return;
+				if(value == PublicGTAscentPathIndex)
+					throw new InvalidOperationException("The GT ascent path is not available in MechJeb 2.15.x");
 
-				ascentPathIdx.SetValue(this.instance, value, null);
+				int internalIndex = value == PublicPSGAscentPathIndex ? InternalPSGAscentPathIndex : value;
+				AscentSettings.ascentPathIdx.SetValue(this.settingsInstance, internalIndex);
 			}
 		}
 
@@ -156,7 +184,7 @@ namespace KRPC.MechJeb {
 		public AscentClassic AscentPathClassic { get; }
 
 		/// <summary>
-		/// Get Stock-style GravityTurn profile settings.
+		/// Get legacy Stock-style GravityTurn profile settings.
 		/// </summary>
 		[KRPCProperty]
 		public AscentGT AscentPathGT { get; }
@@ -181,9 +209,8 @@ namespace KRPC.MechJeb {
 		/// </summary>
 		[KRPCProperty]
 		public double DesiredInclination {
-			// We need to get desiredInclinationGUI value here because it may change over time.
-			get => EditableDouble.Get(AscentGuidance.desiredInclination, this.guiInstance);
-			set => EditableDouble.Set(AscentGuidance.desiredInclination, this.guiInstance, value);
+			get => EditableDouble.Get(AscentSettings.desiredInclination, this.settingsInstance);
+			set => EditableDouble.Set(AscentSettings.desiredInclination, this.settingsInstance, value);
 		}
 
 		/// <remarks>Equivalent to <see cref="MechJeb.ThrustController" />.</remarks>
@@ -195,8 +222,8 @@ namespace KRPC.MechJeb {
 		/// </summary>
 		[KRPCProperty]
 		public bool CorrectiveSteering {
-			get => (bool)correctiveSteering.GetValue(this.instance);
-			set => correctiveSteering.SetValue(this.instance, value);
+			get => (bool)AscentSettings.correctiveSteering.GetValue(this.settingsInstance);
+			set => AscentSettings.correctiveSteering.SetValue(this.settingsInstance, value);
 		}
 
 		/// <summary>
@@ -214,8 +241,8 @@ namespace KRPC.MechJeb {
 		/// </summary>
 		[KRPCProperty]
 		public bool ForceRoll {
-			get => (bool)forceRoll.GetValue(this.instance);
-			set => forceRoll.SetValue(this.instance, value);
+			get => (bool)AscentSettings.forceRoll.GetValue(this.settingsInstance);
+			set => AscentSettings.forceRoll.SetValue(this.settingsInstance, value);
 		}
 
 		/// <summary>
@@ -243,8 +270,8 @@ namespace KRPC.MechJeb {
 		/// </summary>
 		[KRPCProperty]
 		public bool AutodeploySolarPanels {
-			get => (bool)autodeploySolarPanels.GetValue(this.instance);
-			set => autodeploySolarPanels.SetValue(this.instance, value);
+			get => (bool)AscentSettings.autodeploySolarPanels.GetValue(this.settingsInstance);
+			set => AscentSettings.autodeploySolarPanels.SetValue(this.settingsInstance, value);
 		}
 
 		/// <summary>
@@ -252,8 +279,8 @@ namespace KRPC.MechJeb {
 		/// </summary>
 		[KRPCProperty]
 		public bool AutoDeployAntennas {
-			get => (bool)autoDeployAntennas.GetValue(this.instance);
-			set => autoDeployAntennas.SetValue(this.instance, value);
+			get => (bool)AscentSettings.autoDeployAntennas.GetValue(this.settingsInstance);
+			set => AscentSettings.autoDeployAntennas.SetValue(this.settingsInstance, value);
 		}
 
 		/// <summary>
@@ -261,8 +288,8 @@ namespace KRPC.MechJeb {
 		/// </summary>
 		[KRPCProperty]
 		public bool SkipCircularization {
-			get => (bool)skipCircularization.GetValue(this.instance);
-			set => skipCircularization.SetValue(this.instance, value);
+			get => (bool)AscentSettings.skipCircularization.GetValue(this.settingsInstance);
+			set => AscentSettings.skipCircularization.SetValue(this.settingsInstance, value);
 		}
 
 		/// <summary>
@@ -271,8 +298,8 @@ namespace KRPC.MechJeb {
 		/// </summary>
 		[KRPCProperty]
 		public bool Autostage {
-			get => (bool)autostage.GetValue(this.instance, null);
-			set => autostage.SetValue(this.instance, value, null);
+			get => (bool)AscentSettings.autostage.GetValue(this.settingsInstance, null);
+			set => AscentSettings.autostage.SetValue(this.settingsInstance, value, null);
 		}
 
 		/// <remarks>Equivalent to <see cref="MechJeb.StagingController" />.</remarks>
@@ -284,8 +311,8 @@ namespace KRPC.MechJeb {
 		/// </summary>
 		[KRPCProperty]
 		public bool LimitAoA {
-			get => (bool)limitAoA.GetValue(this.instance);
-			set => limitAoA.SetValue(this.instance, value);
+			get => (bool)AscentSettings.limitAoA.GetValue(this.settingsInstance);
+			set => AscentSettings.limitAoA.SetValue(this.settingsInstance, value);
 		}
 
 		/// <summary>
@@ -334,9 +361,9 @@ namespace KRPC.MechJeb {
 			get {
 				if(!(bool)timedLaunch.GetValue(this.instance))
 					return AscentLaunchMode.Normal;
-				if((bool)AscentGuidance.launchingToRendezvous.GetValue(this.guiInstance))
+				if((bool)AscentSettings.launchingToRendezvous.GetValue(this.settingsInstance))
 					return AscentLaunchMode.Rendezvous;
-				if((bool)AscentGuidance.launchingToPlane.GetValue(this.guiInstance))
+				if((bool)AscentSettings.launchingToPlane.GetValue(this.settingsInstance))
 					return AscentLaunchMode.TargetPlane;
 				return AscentLaunchMode.Unknown;
 			}
@@ -350,8 +377,8 @@ namespace KRPC.MechJeb {
 			if(this.LaunchMode == AscentLaunchMode.Unknown)
 				throw new InvalidOperationException("There is an unknown timed launch ongoing which can't be aborted");
 
-			AscentGuidance.launchingToPlane.SetValue(this.guiInstance, false);
-			AscentGuidance.launchingToRendezvous.SetValue(this.guiInstance, false);
+			AscentSettings.launchingToPlane.SetValue(this.settingsInstance, false);
+			AscentSettings.launchingToRendezvous.SetValue(this.settingsInstance, false);
 			timedLaunch.SetValue(this.instance, false);
 		}
 
@@ -366,12 +393,12 @@ namespace KRPC.MechJeb {
 		public void LaunchToRendezvous() {
 			if(!MechJeb.TargetController.NormalTargetExists)
 				throw new InvalidOperationException("Invalid target");
-			if(this.AscentPathIndex == 2)
+			if(this.AscentPathIndex == PublicPSGAscentPathIndex)
 				throw new InvalidOperationException("This action can't be performed in PVG path mode");
 
 			this.AbortTimedLaunch();
 			try {
-				AscentGuidance.launchingToRendezvous.SetValue(this.guiInstance, true);
+				AscentSettings.launchingToRendezvous.SetValue(this.settingsInstance, true);
 				this.StartCountdown(LaunchTiming.TimeToPhaseAngle(this.LaunchPhaseAngle));
 			}
 			catch(Exception) {
@@ -391,7 +418,7 @@ namespace KRPC.MechJeb {
 			this.AbortTimedLaunch();
 			try {
 				Orbit target = MechJeb.TargetController.InternalTargetOrbit;
-				AscentGuidance.launchingToPlane.SetValue(this.guiInstance, true);
+				AscentSettings.launchingToPlane.SetValue(this.settingsInstance, true);
 
 				Tuple<double, double> item = MathFunctions.MinimumTimeToPlane(target.LAN - this.LaunchLANDifference, target.inclination);
 				this.StartCountdown(item.Item1);

@@ -30,6 +30,14 @@ namespace KRPC.MechJeb {
 		public static void Set(FieldInfo field, object instance, double value) {
 			Set(field.GetValue(instance), value);
 		}
+
+		public static double Get(PropertyInfo property, object instance) {
+			return Get(property.GetValue(instance, null));
+		}
+
+		public static void Set(PropertyInfo property, object instance, double value) {
+			Set(property.GetValue(instance, null), value);
+		}
 	}
 
 	public static class EditableInt {

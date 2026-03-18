@@ -23,6 +23,7 @@ namespace KRPC.MechJeb {
 
 		internal static readonly VesselState vesselState = new VesselState();
 		private static readonly Dictionary<string, Module> modules = new Dictionary<string, Module>();
+		private static readonly Dictionary<string, string> moduleNames = new Dictionary<string, string>();
 
 		internal static bool InitTypes() {
 			try {
@@ -76,24 +77,24 @@ namespace KRPC.MechJeb {
 			getComputerModule = t.GetCheckedMethod("GetComputerModule", new Type[] { typeof(string) });
 
 			// MechJeb found, create module instances
-			modules.Add("AirplaneAutopilot", new AirplaneAutopilot());
-			modules.Add("AscentAutopilot", new AscentAutopilot());
-			modules.Add("DockingAutopilot", new DockingAutopilot());
-			modules.Add("LandingAutopilot", new LandingAutopilot());
-			modules.Add("RendezvousAutopilot", new RendezvousAutopilot());
+			RegisterModule("AirplaneAutopilot", new AirplaneAutopilot());
+			RegisterModule("AscentAutopilot", new AscentAutopilot(), "AscentBaseAutopilot");
+			RegisterModule("DockingAutopilot", new DockingAutopilot());
+			RegisterModule("LandingAutopilot", new LandingAutopilot());
+			RegisterModule("RendezvousAutopilot", new RendezvousAutopilot());
 
-			modules.Add("ManeuverPlanner", new ManeuverPlanner());
-			modules.Add("SmartASS", new SmartASS());
-			modules.Add("SmartRCS", new SmartRCS());
-			modules.Add("Translatron", new Translatron());
+			RegisterModule("ManeuverPlanner", new ManeuverPlanner());
+			RegisterModule("SmartASS", new SmartASS());
+			RegisterModule("SmartRCS", new SmartRCS());
+			RegisterModule("Translatron", new Translatron());
 
-			modules.Add("DeployableAntennaController", new DeployableController());
-			modules.Add("NodeExecutor", new NodeExecutor());
-			modules.Add("RCSController", new RCSController());
-			modules.Add("StagingController", new StagingController());
-			modules.Add("SolarPanelController", new DeployableController());
-			modules.Add("TargetController", new TargetController());
-			modules.Add("ThrustController", new ThrustController());
+			RegisterModule("DeployableAntennaController", new DeployableController());
+			RegisterModule("NodeExecutor", new NodeExecutor());
+			RegisterModule("RCSController", new RCSController());
+			RegisterModule("StagingController", new StagingController());
+			RegisterModule("SolarPanelController", new DeployableController());
+			RegisterModule("TargetController", new TargetController());
+			RegisterModule("ThrustController", new ThrustController());
 		}
 
 		internal static bool InitInstance() {
@@ -111,7 +112,7 @@ namespace KRPC.MechJeb {
 				foreach(KeyValuePair<string, Module> p in modules) {
 					string error = "Cannot initialize class " + p.Value.GetType().Name + " with " + p.Key;
 					try {
-						object moduleInstance = GetComputerModule(p.Key);
+						object moduleInstance = GetComputerModule(moduleNames[p.Key]);
 						if(moduleInstance != null)
 							p.Value.InitInstance(moduleInstance);
 						else
@@ -132,6 +133,11 @@ namespace KRPC.MechJeb {
 			}
 
 			return APIReady;
+		}
+
+		private static void RegisterModule(string publicName, Module module, string moduleType = null) {
+			modules.Add(publicName, module);
+			moduleNames.Add(publicName, moduleType ?? publicName);
 		}
 
 		internal static void ShowErrors() {
