@@ -108,6 +108,7 @@
     <Compile Include="RendezvousAutopilot.cs" />
     <Compile Include="SmartASS.cs" />
     <Compile Include="SmartRCS.cs" />
+    <Compile Include="StageStats.cs" />
     <Compile Include="StagingController.cs" />
     <Compile Include="TargetController.cs" />
     <Compile Include="ThrustController.cs" />

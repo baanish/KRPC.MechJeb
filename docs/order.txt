@@ -12,10 +12,16 @@ MechJeb.RendezvousAutopilot
 MechJeb.SmartASS
 MechJeb.SmartRCS
 MechJeb.SolarPanelController
+MechJeb.StageStats
 MechJeb.StagingController
 MechJeb.TargetController
 MechJeb.ThrustController
 MechJeb.Translatron
+MechJeb.VesselState
+MechJeb.SetStageLock
+MechJeb.LockStage
+MechJeb.UnlockStage
+MechJeb.TriggerScreenshot
 
 MechJeb.AirplaneAutopilot.Enabled
 MechJeb.AirplaneAutopilot.AltitudeHoldEnabled
@@ -345,6 +351,18 @@ MechJeb.SmartRCSMode.Off
 MechJeb.SmartRCSMode.ZeroRelativeVelocity
 MechJeb.SmartRCSMode.ZeroVelocity
 
+MechJeb.StageInfo.DeltaV
+MechJeb.StageInfo.StartMass
+MechJeb.StageInfo.EndMass
+MechJeb.StageInfo.Isp
+MechJeb.StageInfo.BurnTime
+MechJeb.StageInfo.StartTWR
+MechJeb.StageInfo.MaxTWR
+
+MechJeb.StageStats.AtmosphericStats
+MechJeb.StageStats.VacuumStats
+MechJeb.StageStats.Update
+
 MechJeb.StagingController.Enabled
 MechJeb.StagingController.AutostagingOnce
 MechJeb.StagingController.AutostageLimit
@@ -423,3 +441,20 @@ MechJeb.TranslatronMode.KeepSurface
 MechJeb.TranslatronMode.KeepVertical
 MechJeb.TranslatronMode.KeepRelative
 MechJeb.TranslatronMode.Direct
+
+MechJeb.VesselState.Time
+MechJeb.VesselState.CelestialLongitude
+MechJeb.VesselState.Latitude
+MechJeb.VesselState.Longitude
+MechJeb.VesselState.ThrustCurrent
+MechJeb.VesselState.ThrustAvailable
+MechJeb.VesselState.Mass
+MechJeb.VesselState.AltitudeASL
+MechJeb.VesselState.SurfaceAltitude
+MechJeb.VesselState.SpeedSurface
+MechJeb.VesselState.SpeedOrbital
+MechJeb.VesselState.DynamicPressure
+MechJeb.VesselState.AtmosphericDensity
+MechJeb.VesselState.TerminalVelocity
+MechJeb.VesselState.AoA
+MechJeb.VesselState.SideslipAngle

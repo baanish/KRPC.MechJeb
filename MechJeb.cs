@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Reflection;
+using System.Threading;
 
 using KRPC.MechJeb.ExtensionMethods;
 using KRPC.Service.Attributes;
@@ -14,6 +16,10 @@ namespace KRPC.MechJeb {
 	[KRPCService(GameScene = Service.GameScene.Flight)]
 	public static class MechJeb {
 		internal const string MechJebType = "MuMech.MechJebCore";
+		private const string ManualStageLockId = "manualStageLock";
+		private const string ScreenshotTriggerFile = @"C:\KSP_Mods_Staging\snap_target.txt";
+		private const long MinimumScreenshotSize = 10 * 1024;
+		private const int ScreenshotPollIntervalMs = 250;
 
 		internal static List<string> errors = new List<string>();
 
@@ -86,6 +92,7 @@ namespace KRPC.MechJeb {
 			RegisterModule("ManeuverPlanner", new ManeuverPlanner());
 			RegisterModule("SmartASS", new SmartASS());
 			RegisterModule("SmartRCS", new SmartRCS());
+			RegisterModule("StageStats", new StageStats());
 			RegisterModule("Translatron", new Translatron());
 
 			RegisterModule("DeployableAntennaController", new DeployableController());
@@ -196,6 +203,9 @@ namespace KRPC.MechJeb {
 		[KRPCProperty]
 		public static Translatron Translatron => (Translatron)modules["Translatron"];
 
+		[KRPCProperty]
+		public static StageStats StageStats => (StageStats)modules["StageStats"];
+
 		// CONTROLLERS
 
 		[KRPCProperty]
@@ -218,6 +228,66 @@ namespace KRPC.MechJeb {
 
 		[KRPCProperty]
 		public static ThrustController ThrustController => (ThrustController)modules["ThrustController"];
+
+		[KRPCProperty]
+		public static VesselState VesselState => vesselState;
+
+		[KRPCMethod]
+		public static void SetStageLock(bool locked) {
+			if(locked)
+				LockStage();
+			else
+				UnlockStage();
+		}
+
+		[KRPCMethod]
+		public static void LockStage() {
+			InputLockManager.SetControlLock(ControlTypes.STAGING, ManualStageLockId);
+		}
+
+		[KRPCMethod]
+		public static void UnlockStage() {
+			InputLockManager.RemoveControlLock(ManualStageLockId);
+		}
+
+		[KRPCMethod]
+		public static string TriggerScreenshot(string targetPath, double timeout = 30) {
+			if(string.IsNullOrWhiteSpace(targetPath))
+				throw new MJServiceException("Target path cannot be empty");
+
+			string fullTargetPath = Path.GetFullPath(targetPath);
+
+			try {
+				string targetDirectory = Path.GetDirectoryName(fullTargetPath);
+				string triggerDirectory = Path.GetDirectoryName(ScreenshotTriggerFile);
+				if(!string.IsNullOrEmpty(targetDirectory))
+					Directory.CreateDirectory(targetDirectory);
+				if(!string.IsNullOrEmpty(triggerDirectory))
+					Directory.CreateDirectory(triggerDirectory);
+
+				DateTime triggerTime = DateTime.UtcNow;
+				File.WriteAllText(ScreenshotTriggerFile, fullTargetPath + Environment.NewLine);
+
+				DateTime deadline = triggerTime.AddSeconds(timeout);
+				while(DateTime.UtcNow <= deadline) {
+					if(File.Exists(fullTargetPath)) {
+						FileInfo screenshot = new FileInfo(fullTargetPath);
+						if(screenshot.Length > MinimumScreenshotSize && screenshot.LastWriteTimeUtc >= triggerTime)
+							return fullTargetPath;
+					}
+
+					Thread.Sleep(ScreenshotPollIntervalMs);
+				}
+			}
+			catch(MJServiceException) {
+				throw;
+			}
+			catch(Exception ex) {
+				throw new MJServiceException(ex.Message);
+			}
+
+			throw new MJServiceException("Timed out waiting for screenshot at " + fullTargetPath);
+		}
 	}
 
 	/// <summary>
